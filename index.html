@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>手势圣诞树</title>
-<meta name="claude:search" content="用摄像头和手势控制的 3D 粒子圣诞树：握拳让粒子聚成圣诞树，张开手掌让它炸成星河，左右移动手来转动，捏合手指换颜色。也可以用鼠标或手指拖动、点击来玩。黑夜里发光的粒子风格，类似手势交互圣诞树、粒子圣诞树。">
+<meta name="claude:search" content="用摄像头和手势控制的 3D 粒子圣诞树：握拳让粒子聚成圣诞树，张开手掌让它炸成星河，左右移动手来转动，捏合手指换颜色，食指画圈让树长出来、绕彩灯，双手张开变礼物，比心召唤小鹿，挥手下雪。也可以用鼠标或手指拖动、点击来玩。黑夜里发光的粒子风格，类似手势交互圣诞树、粒子圣诞树。">
 <style>
 :root{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -16,9 +16,10 @@ body{background:#04050a;color:#fff6ee;font:16px/1.55 -apple-system,"PingFang SC"
 .hud{position:absolute;top:16px;left:max(16px,3vw);pointer-events:none}
 h1{margin:0;font-size:clamp(28px,4vw,44px);line-height:1.05;font-weight:700;letter-spacing:.02em}
 #st{margin:8px 0 0;color:#ffd77a;font-size:15px}
-#guide{position:absolute;left:max(16px,3vw);bottom:max(16px,env(safe-area-inset-bottom));margin:0;padding:0;list-style:none;font-size:14px;color:#e9dfe0;pointer-events:none}
-#guide li{margin-top:4px}
-#guide b{display:inline-block;min-width:5.5em;color:#fff;font-weight:600}
+#guide{position:absolute;left:max(16px,3vw);bottom:max(16px,env(safe-area-inset-bottom));margin:0;padding:0;list-style:none;font-size:13px;line-height:1.4;color:#e9dfe0;pointer-events:none}
+#guide li{margin-top:3px}
+#guide .new{color:#ffe6ad}
+#guide b{display:inline-block;min-width:6.5em;color:#fff;font-weight:600}
 #cam{position:relative;flex:none;height:38vh;height:38dvh;overflow:hidden;background:#000;border-bottom:1px solid #ffffff22;display:none}
 @media(orientation:landscape){#cam{height:34vh;height:34dvh}}
 #cam video,#cam canvas{position:absolute;inset:0;width:100%;height:100%;transform:scaleX(-1);object-fit:cover}
@@ -32,9 +33,9 @@ button{font:inherit;min-height:48px;padding:10px 22px;border-radius:999px;border
 button.go{background:#e8423a;border-color:#e8423a;font-weight:600}
 button:focus-visible{outline:3px solid #ffd77a;outline-offset:3px}
 #err{color:#ffb4a8;font-size:14px;margin-top:12px}
-#tools{position:absolute;top:16px;right:max(16px,3vw);display:flex;gap:6px}
+#tools{position:absolute;top:16px;right:max(16px,3vw);display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;max-width:400px}
 #tools button{margin:0;min-height:44px;padding:8px 16px;font-size:14px;background:#ffffff14}
-@media(max-width:600px){#guide{display:none}#tools{top:auto;bottom:max(16px,env(safe-area-inset-bottom));left:16px;right:16px;justify-content:center}}
+@media(max-width:600px){#guide{display:none}#tools{max-width:none}#tools button{padding:6px 12px;font-size:13px}#tools{top:auto;bottom:max(16px,env(safe-area-inset-bottom));left:16px;right:16px;justify-content:center}}
 </style>
 </head>
 <body>
@@ -42,18 +43,24 @@ button:focus-visible{outline:3px solid #ffd77a;outline-offset:3px}
 <div id="stage">
 <canvas id="gl"></canvas>
 <div class="hud"><h1>手势圣诞树</h1><p id="st">准备中…</p></div>
-<div id="tools"><button id="tg" type="button">散开</button><button id="th" type="button">换颜色</button><button id="cb" type="button">开摄像头</button></div>
+<div id="tools"><button id="tg" type="button">散开</button><button id="th" type="button">换颜色</button><button id="cb" type="button">开摄像头</button>
+<button data-act="reset" type="button">从头种</button><button data-act="grow" type="button">长树</button><button data-act="star" type="button">星星</button><button data-act="light" type="button">彩灯</button><button data-act="gift" type="button">礼物</button><button data-act="deer" type="button">小鹿</button><button data-act="snow" type="button">下雪</button></div>
 <ul id="guide">
  <li><b>握拳</b>粒子聚成圣诞树</li>
  <li><b>张开手掌</b>炸成一片星河</li>
  <li><b>手左右移动</b>转动圣诞树</li>
  <li><b>手上下移动</b>抬头低头看</li>
- <li><b>捏合两指</b>换一套颜色</li>
+ <li><b>捏合两指</b>点亮星星；已经亮了就换颜色</li>
+ <li class="new"><b>双手握拳</b>停半秒，熄灯从头种一棵</li>
+ <li class="new"><b>食指画圈</b>光环升起长出树，再画就绕彩灯</li>
+ <li class="new"><b>双手张开</b>树下掉出礼物</li>
+ <li class="new"><b>双手比心</b>召唤小鹿</li>
+ <li class="new"><b>左右挥手</b>下一场大雪</li>
 </ul>
 </div>
 <div id="start"><div>
  <h2>用手控制这棵圣诞树</h2>
- <p>打开摄像头，对着镜头握拳、张手、左右挥。画面只在你自己的浏览器里处理，不会上传。</p>
+ <p>打开摄像头，对着镜头握拳、画圈、比心、挥手。画面只在你自己的浏览器里处理，不会上传。</p>
  <button class="go" id="go" type="button">打开摄像头</button><button id="skip" type="button">先用鼠标玩</button>
  <div id="err" role="alert"></div>
 </div></div>
@@ -83,11 +90,12 @@ const THEMES=[
 ];
 let theme=0;
 
-const N_LEAF=9000,N_ORN=700,N_GAR=1600,N_STAR=420,N_GND=1400,N=N_LEAF+N_ORN+N_GAR+N_STAR+N_GND;
-const aTree=new Float32Array(N*3),aScat=new Float32Array(N*3),aCol=new Float32Array(N*3),aSize=new Float32Array(N),aRand=new Float32Array(N),kind=new Uint8Array(N),pick=new Float32Array(N);
+const N_LEAF=9000,N_ORN=700,N_GAR=1600,N_STAR=420,N_GND=3200,N=N_LEAF+N_ORN+N_GAR+N_STAR+N_GND;
+const aTree=new Float32Array(N*3),aScat=new Float32Array(N*3),aCol=new Float32Array(N*3),aSize=new Float32Array(N),aRand=new Float32Array(N),kind=new Uint8Array(N),pick=new Float32Array(N),aH=new Float32Array(N),aKind=new Float32Array(N);
 const HT=9,BOT=-4.6,RAD=3.8;
 let i=0;
-function put(x,y,z,k,s){
+function put(x,y,z,k,s,h=0){
+ aH[i]=h;aKind[i]=k;
  aTree[i*3]=x;aTree[i*3+1]=y;aTree[i*3+2]=z;
  const u=Math.random()*2-1,th=Math.random()*6.283,r=3.5+Math.pow(Math.random(),.7)*7.5,q=Math.sqrt(1-u*u);
  aScat[i*3]=r*q*Math.cos(th);aScat[i*3+1]=r*u*.6+.5;aScat[i*3+2]=r*q*Math.sin(th);
@@ -96,15 +104,15 @@ function put(x,y,z,k,s){
 for(let n=0;n<N_LEAF;n++){
  const t=Math.pow(Math.random(),1.25),R0=(1-t)*RAD,r=R0*(.55+.45*Math.sqrt(Math.random())),a=Math.random()*6.283;
  const wav=.25*Math.sin(t*HT*2.4)*(1-t);
- put((r+wav)*Math.cos(a),BOT+t*HT,(r+wav)*Math.sin(a),0,1+Math.random()*1.1);
+ put((r+wav)*Math.cos(a),BOT+t*HT,(r+wav)*Math.sin(a),0,1+Math.random()*1.1,t);
 }
 for(let n=0;n<N_ORN;n++){
  const t=Math.random()*.9,r=(1-t)*RAD*(.9+Math.random()*.15),a=Math.random()*6.283;
- put(r*Math.cos(a),BOT+t*HT,r*Math.sin(a),1,2+Math.random()*1.8);
+ put(r*Math.cos(a),BOT+t*HT,r*Math.sin(a),1,2+Math.random()*1.8,t);
 }
 for(let n=0;n<N_GAR;n++){
  const t=n/N_GAR,a=t*6.283*6.5,r=(1-t)*RAD*1.05+.15;
- put(r*Math.cos(a)+(Math.random()-.5)*.12,BOT+t*HT*.96+(Math.random()-.5)*.12,r*Math.sin(a)+(Math.random()-.5)*.12,2,1.1+Math.random()*.8);
+ put(r*Math.cos(a)+(Math.random()-.5)*.12,BOT+t*HT*.96+(Math.random()-.5)*.12,r*Math.sin(a)+(Math.random()-.5)*.12,2,1.1+Math.random()*.8,t);
 }
 const TOP=BOT+HT+.55;
 for(let n=0;n<N_STAR;n++){
@@ -114,8 +122,8 @@ for(let n=0;n<N_STAR;n++){
  put((x0+(x1-x0)*f)*fill,TOP-(y0+(y1-y0)*f)*fill,(Math.random()-.5)*.15,3,1.4+Math.random());
 }
 for(let n=0;n<N_GND;n++){
- const a=Math.random()*6.283,r=RAD*.6+Math.pow(Math.random(),.6)*5;
- put(r*Math.cos(a),BOT-.1+(Math.random()-.5)*.08,r*Math.sin(a),4,.5+Math.random()*.7);
+ const a=Math.random()*6.283,r=Math.max(.2,(Math.floor(Math.random()*9)+.5+(Math.random()-.5)*.55)*.82);
+ put(r*Math.cos(a),BOT-.1+(Math.random()-.5)*.08,r*Math.sin(a),4,1+Math.random()*1.1,r/7.4);
 }
 function paint(){
  const T=THEMES[theme],c=new THREE.Color();
@@ -136,21 +144,27 @@ geo.setAttribute('aScat',new THREE.BufferAttribute(aScat,3));
 geo.setAttribute('aColor',new THREE.BufferAttribute(aCol,3));
 geo.setAttribute('aSize',new THREE.BufferAttribute(aSize,1));
 geo.setAttribute('aRand',new THREE.BufferAttribute(aRand,1));
-const U={uMix:{value:1},uTime:{value:0},uPix:{value:1}};
-const VS=`uniform float uMix,uTime,uPix;attribute vec3 aScat,aColor;attribute float aSize,aRand;varying vec3 vC;varying float vA;
+geo.setAttribute('aH',new THREE.BufferAttribute(aH,1));
+geo.setAttribute('aKind',new THREE.BufferAttribute(aKind,1));
+const U={uMix:{value:1},uTime:{value:0},uPix:{value:1},uGrow:{value:1},uGround:{value:1},uStar:{value:1},uFrost:{value:0}};
+const VS=`uniform float uMix,uTime,uPix,uGrow,uGround,uStar,uFrost;attribute vec3 aScat,aColor;attribute float aSize,aRand,aH,aKind;varying vec3 vC;varying float vA;
 void main(){
  float m=smoothstep(0.,1.,clamp(uMix*1.4-aRand*.4,0.,1.));
- vec3 p=mix(position,aScat,m);
+ float v=aKind<2.5?smoothstep(0.,.09,uGrow*1.09-aH):aKind<3.5?uStar:smoothstep(0.,.12,uGround*1.12-aH);
+ float front=v*(1.-v)*4.;
+ vec3 q=position;
+ if(aKind<2.5)q.xz*=1.+(1.-v)*.7;
+ vec3 p=mix(q,aScat,m);
  p+=vec3(sin(uTime*.7+aRand*40.),cos(uTime*.6+aRand*31.),sin(uTime*.5+aRand*23.))*(.03+m*.4);
  vec4 mv=modelViewMatrix*vec4(p,1.);
  gl_Position=projectionMatrix*mv;
  float tw=.6+.4*sin(uTime*(2.+aRand*3.)+aRand*60.);
- gl_PointSize=aSize*uPix*(26./-mv.z)*(.75+tw*.5)*(1.+m*.7);
- vC=aColor;vA=.55+tw*.45;
+ gl_PointSize=aSize*uPix*(26./-mv.z)*(.75+tw*.5)*(1.+m*.7)*(1.+front*.6);
+ float fr=aKind<.5?uFrost*step(aRand,.5)*.8:0.;vC=mix(aColor,vec3(.9,.96,1.),fr)*(1.+front);vA=(.55+tw*.45)*v;
 }`;
 const FS=`varying vec3 vC;varying float vA;void main(){vec2 d=gl_PointCoord-.5;float r=length(d);if(r>.5)discard;float a=pow(1.-r*2.,1.8);gl_FragColor=vec4(vC*(.7+a*.9),a*vA);}`;
 const mat=new THREE.ShaderMaterial({uniforms:U,vertexShader:VS,fragmentShader:FS,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending});
-grp.add(new THREE.Points(geo,mat));
+const tree=new THREE.Points(geo,mat);tree.frustumCulled=false;grp.add(tree);
 
 // star glow
 const gC=document.createElement('canvas');gC.width=gC.height=128;
@@ -168,6 +182,107 @@ const snow=new THREE.Points(sg,new THREE.ShaderMaterial({uniforms:SU,transparent
  fragmentShader:`varying float vA;void main(){float r=length(gl_PointCoord-.5);if(r>.5)discard;gl_FragColor=vec4(1.,1.,1.,(1.-r*2.)*vA);}`}));
 scene.add(snow);
 
+/* ---------- extras: ring, seed, rainbow lights, gifts, reindeer, heavy snow ---------- */
+const XVS=`uniform float uMix,uTime,uPix,uShow,uEdge,uDrop,uChase;attribute vec3 aScat,aColor;attribute float aSize,aRand,aT;varying vec3 vC;varying float vA;
+void main(){
+ float v=uShow<=0.?0.:smoothstep(0.,uEdge,uShow*(1.+uEdge)-aT);
+ float m=smoothstep(0.,1.,clamp(uMix*1.4-aRand*.4,0.,1.));
+ vec3 p=mix(position,aScat,m);
+ p.y+=(1.-v)*(1.-v)*uDrop;
+ p+=vec3(sin(uTime*.7+aRand*40.),cos(uTime*.6+aRand*31.),sin(uTime*.5+aRand*23.))*(.015+m*.4);
+ vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;
+ float tw=mix(.8+.2*sin(uTime*3.+aRand*60.),.55+.45*sin(uTime*5.-aT*80.),uChase);
+ float head=uChase*v*(1.-v)*4.;
+ gl_PointSize=aSize*uPix*(26./-mv.z)*(.8+tw*.4)*(1.+head*1.2)*(1.+m*.5);
+ vC=aColor*(1.+head);vA=v*(.45+tw*.55);
+}`;
+function mkPoints(L,{edge=.1,drop=0,chase=0}={}){ // L: [x,y,z,r,g,b,size,t]
+ const n=L.length,P=new Float32Array(n*3),Q=new Float32Array(n*3),C=new Float32Array(n*3),z=new Float32Array(n),r=new Float32Array(n),t=new Float32Array(n);
+ L.forEach((a,k)=>{
+  P.set(a.slice(0,3),k*3);C.set(a.slice(3,6),k*3);z[k]=a[6];t[k]=a[7];r[k]=Math.random();
+  const u=Math.random()*2-1,th=Math.random()*6.283,R0=3.5+Math.random()*7.5,q=Math.sqrt(1-u*u);
+  Q[k*3]=R0*q*Math.cos(th);Q[k*3+1]=R0*u*.6+.5;Q[k*3+2]=R0*q*Math.sin(th);
+ });
+ const g=new THREE.BufferGeometry();
+ for(const[k,a,d]of[['position',P,3],['aScat',Q,3],['aColor',C,3],['aSize',z,1],['aRand',r,1],['aT',t,1]])g.setAttribute(k,new THREE.BufferAttribute(a,d));
+ const u={uMix:U.uMix,uTime:U.uTime,uPix:U.uPix,uShow:{value:0},uEdge:{value:edge},uDrop:{value:drop},uChase:{value:chase}};
+ const o=new THREE.Points(g,new THREE.ShaderMaterial({uniforms:u,vertexShader:XVS,fragmentShader:FS,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));
+ o.frustumCulled=false;return{o,show:u.uShow};
+}
+const rnd=(a=1)=>(Math.random()-.5)*a,tc=new THREE.Color();
+
+// rainbow lights: wound from the top down
+const lightL=[];
+for(let n=0;n<2600;n++){
+ const k=n/2600,d=Math.sqrt(k),t=1-d,a=-d*6.283*6+1,r=d*RAD*1.1+.12;
+ tc.setHSL((d*3.2)%1,1,.58);
+ lightL.push([r*Math.cos(a)+rnd(.2),BOT+.15+t*HT*.95+Math.sin(a*3)*.08+rnd(.2),r*Math.sin(a)+rnd(.2),tc.r,tc.g,tc.b,1.5+Math.random()*1.1,d]);
+}
+const lights=mkPoints(lightL,{edge:.05,chase:1});grp.add(lights.o);
+
+// gifts: six boxes dropping one after another
+const giftL=[],GC=['#ff3b4e','#3b7bff','#2fd08a','#ff5fb0','#ffb52e','#a56bff'];
+GC.forEach((c,b)=>{
+ const a=b*1.047+.35,R0=4.1+(b%2)*.75,w=.55+(b%3)*.12,h=.5+(b*7%4)*.14,ca=Math.cos(a),sa=Math.sin(a),t=b/6;
+ const add=(x,y,z,col,s)=>{tc.set(col);giftL.push([ca*(R0+x)-sa*z,BOT+y,sa*(R0+x)+ca*z,tc.r,tc.g,tc.b,s,t])};
+ for(let n=0;n<900;n++){
+  const f=Math.floor(Math.random()*5),p=rnd(2),q=rnd(2)/2,y=(q+.5)*h*2;
+  const x=f==4?p*w:f<2?(f?w:-w):p*w,z=f==4?q*2*w:f<2?p*w:(f==2?w:-w),yy=f==4?h*2:y;
+  const rib=Math.abs(p)<.2||(f==4&&Math.abs(q*2)<.2);
+  add(x,yy,z,rib?'#ffe9a0':c,rib?2.6:2.1);
+ }
+ for(let n=0;n<90;n++){const k=n/90*6.283,l=Math.abs(Math.sin(k))*.42;add(Math.cos(k)*l,h*2+.08+Math.abs(Math.sin(k*2))*.26,rnd(.1),'#fff1b8',2.4)}
+});
+const gifts=mkPoints(giftL,{edge:.17,drop:5});grp.add(gifts.o);
+
+// light ring that lifts the tree out of the ground
+const ringL=[];
+for(let n=0;n<900;n++){const a=Math.random()*6.283,r=1+rnd(.1);tc.setHSL((a/6.283*2)%1,.55,.8);ringL.push([r*Math.cos(a),rnd(.22),r*Math.sin(a),tc.r,tc.g,tc.b,1.3+Math.random()*1.4,Math.random()*.9])}
+const ring=mkPoints(ringL);ring.o.material.uniforms.uMix={value:0};grp.add(ring.o);
+
+// reindeer: sample a drawn silhouette, legs trot in the shader
+const dc=document.createElement('canvas');dc.width=dc.height=200;
+const deerL=[];
+{const g=dc.getContext('2d',{willReadFrequently:true});g.fillStyle=g.strokeStyle='#fff';g.lineCap=g.lineJoin='round';
+ const ln=(w,...p)=>{g.lineWidth=w;g.beginPath();g.moveTo(p[0],p[1]);for(let k=2;k<p.length;k+=2)g.lineTo(p[k],p[k+1]);g.stroke()};
+ g.beginPath();g.ellipse(88,110,40,17,-.06,0,7);g.fill();
+ g.beginPath();g.moveTo(106,104);g.lineTo(134,58);g.lineTo(150,66);g.lineTo(128,120);g.fill();
+ g.beginPath();g.ellipse(153,62,17,8,.28,0,7);g.fill();
+ ln(5,136,58,126,50);ln(6,50,104,42,96);
+ ln(4,143,54,136,34,142,12);ln(4,137,38,122,28,120,14);ln(4,140,24,130,10);
+ ln(4,149,54,156,36,152,14);ln(4,155,38,170,30,174,16);ln(4,154,26,164,12);
+ ln(6,56,116,50,146,54,182);ln(6,68,120,74,148,70,182);ln(6,110,120,104,148,108,182);ln(6,122,116,128,146,124,182);
+ const px=g.getImageData(0,0,200,200).data;
+ while(deerL.length<2300){const x=Math.random()*200,y=Math.random()*200;if(px[((y|0)*200+(x|0))*4+3]>128)deerL.push([(x-100)*.017,(105-y)*.017,rnd(.22),.95,.97,1,2+Math.random()*1.1,y>126?(Math.abs(x-52)<9||Math.abs(x-125)<10?1:2):0])}
+ for(let n=0;n<40;n++)deerL.push([1.19+rnd(.1),.7+rnd(.1),rnd(.2),1,.12,.1,3.4,0]);
+}
+const deer=mkPoints(deerL);
+deer.o.material.uniforms={uTime:U.uTime,uPix:U.uPix,uShow:deer.show,uDim:{value:1}};
+deer.o.material.vertexShader=`uniform float uTime,uPix,uShow,uDim;attribute vec3 aScat,aColor;attribute float aSize,aRand,aT;varying vec3 vC;varying float vA;
+void main(){
+ vec3 p=position;
+ if(aT>.5)p.x+=sin(uTime*7.+(aT>1.5?3.14:0.))*(-p.y-.35)*.4;
+ float v=smoothstep(0.,1.,uShow*1.5-aRand*.5);
+ p=mix(aScat*.45,p,v);
+ vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;
+ gl_PointSize=aSize*uPix*(26./-mv.z);
+ vC=aColor;vA=min(1.,uShow*3.)*uDim*(.75+.25*sin(uTime*4.+aRand*50.));
+}`;
+scene.add(deer.o);
+
+// seed of light that falls and opens the ground
+const seed=new THREE.Sprite(glow.material.clone());seed.visible=false;seed.scale.set(1.4,2.6,1);grp.add(seed);
+
+// heavy snow
+const NB=3200,bp=new Float32Array(NB*3),br=new Float32Array(NB);
+for(let n=0;n<NB;n++){bp[n*3]=rnd(26);bp[n*3+1]=Math.random()*20;bp[n*3+2]=rnd(22);br[n]=Math.random()}
+const bg=new THREE.BufferGeometry();bg.setAttribute('position',new THREE.BufferAttribute(bp,3));bg.setAttribute('aRand',new THREE.BufferAttribute(br,1));
+const BU={uTime:U.uTime,uPix:U.uPix,uAmt:{value:0},uFront:{value:20}};
+const blizzard=new THREE.Points(bg,new THREE.ShaderMaterial({uniforms:BU,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+ vertexShader:`uniform float uTime,uPix,uAmt,uFront;attribute float aRand;varying float vA;void main(){vec3 p=position;p.y=mod(p.y-uTime*(2.+aRand*2.2),20.)-9.;p.x+=sin(uTime*1.1+aRand*30.)*.9;vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;gl_PointSize=(1.6+aRand*3.)*uPix*(22./-mv.z);vA=uAmt*(.4+aRand*.5)*smoothstep(0.,2.,p.y-uFront);}`,
+ fragmentShader:`varying float vA;void main(){float r=length(gl_PointCoord-.5);if(r>.5||vA<.01)discard;gl_FragColor=vec4(.93,.97,1.,(1.-r*2.)*vA);}`}));
+blizzard.frustumCulled=false;blizzard.visible=false;scene.add(blizzard);
+
 function resize(){const w=cv.clientWidth||innerWidth,h=cv.clientHeight||innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?62:45;cam.updateProjectionMatrix();U.uPix.value=R.getPixelRatio()*Math.min(1.4,Math.max(.7,h/800))}
 const ro=new ResizeObserver(resize);ro.observe(cv);resize();
 
@@ -177,6 +292,31 @@ let flash=0;
 function setMix(v){S.tMix=v;$('#tg').textContent=v>.5?'聚拢':'散开'}
 function nextTheme(){theme=(theme+1)%THEMES.length;paint();flash=1;st(`换成「${THEMES[theme].name}」`)}
 setMix(0);
+
+// each stage: cur eases toward tgt at rate per second
+const G={ground:{c:1,t:1,v:.7},grow:{c:1,t:1,v:.5},star:{c:1,t:1,v:1.6},light:{c:0,t:0,v:.5},gift:{c:0,t:0,v:.5},deer:{c:0,t:0,v:.9},snow:{c:0,t:0,v:1},frost:{c:0,t:0,v:.25}};
+let ringA=0,ringT=0,seedY=null,snowEnd=0,snowed=false,deerA=.4,deerBoost=0;
+function hint(){
+ st(G.ground.t<1?'张开手掌，把地面点亮':G.grow.t<1?'伸出食指画圈，让树长出来':G.star.t<1?'捏合两指，点亮树顶的星星':
+  G.light.t<1?'食指画圈，给树绕上彩灯':G.gift.t<1?'双手张开，变出礼物':G.deer.t<1?'双手比心，把小鹿叫来':!snowed?'左右挥挥手，下一场雪':'圣诞快乐！双手握拳可以从头再种一棵');
+}
+const A={
+ reset(){for(const k in G)G[k].t=0;for(const k of['light','gift','snow','frost'])G[k].c=0;seedY=null;snowed=false;setMix(0);hint()},
+ ground(){if(G.ground.t>0||seedY!==null)return;seedY=8.5;st('一颗光落下来…')},
+ grow(d=1){setMix(0);if(G.ground.t<1){seedY=null;G.ground.t=1}G.grow.t=Math.min(1,G.grow.t+d);ringT=.5;if(G.grow.t>=1)hint()},
+ star(){if(G.grow.t<1)return;setMix(0);G.star.t=1;flash=1;hint()},
+ light(d=1){if(G.grow.t<1)A.grow(1);setMix(0);G.light.t=Math.min(1,G.light.t+d);if(G.light.t>=1)hint()},
+ gift(){if(G.grow.t<1)A.grow(1);setMix(0);G.gift.c=0;G.gift.t=1;hint()},
+ deer(){if(G.deer.t)deerBoost=1;else{deerA=.4;G.deer.t=1}hint()},
+ snow(){G.snow.t=1;G.frost.t=1;snowed=true;snowEnd=U.uTime.value+10;if(G.snow.c<.05)BU.uFront.value=11;hint()}
+};
+document.querySelectorAll('[data-act]').forEach(b=>b.addEventListener('click',()=>{
+ const k=b.dataset.act;
+ if(k=='grow'&&G.grow.t>=1){G.grow.c=G.grow.t=0}
+ if(k=='light'&&G.light.t>=1){G.light.c=G.light.t=0}
+ if(k=='star'&&G.grow.t<1)A.grow(1);
+ A[k]();
+}));
 
 // mouse / touch fallback
 let drag=null;
@@ -190,7 +330,7 @@ addEventListener('keydown',e=>{if(e.key==' '){e.preventDefault();setMix(S.tMix>.
 
 /* ---------- hand tracking ---------- */
 const vid=$('#vid'),ov=$('#ov'),ox=ov.getContext('2d');
-let lm=null,lastT=-1,cand='',candN=0,gest='',pinchCD=0,lost=0;
+let lm=null,lastT=-1,lost=0;
 const VER='0.10.14';
 async function startCam(){
  $('#err').textContent='';
@@ -202,9 +342,9 @@ async function startCam(){
   st('正在加载手势模型（第一次约 10MB）…');
   const V=await import(`https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${VER}/vision_bundle.mjs`);
   const fs=await V.FilesetResolver.forVisionTasks(`https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${VER}/wasm`);
-  const opt=d=>({baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',delegate:d},runningMode:'VIDEO',numHands:1,minHandDetectionConfidence:.5,minTrackingConfidence:.5});
+  const opt=d=>({baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',delegate:d},runningMode:'VIDEO',numHands:2,minHandDetectionConfidence:.35,minHandPresenceConfidence:.35,minTrackingConfidence:.35});
   try{lm=await V.HandLandmarker.createFromOptions(fs,opt('GPU'))}catch(e){lm=await V.HandLandmarker.createFromOptions(fs,opt('CPU'))}
-  st('把手举到镜头前试试');
+  st('把手举到镜头前试试，双手握拳可以从头种一棵树');
  }catch(e){
   const m=e&&e.name=='NotAllowedError'?'摄像头权限被拒绝了。请在浏览器地址栏旁边允许摄像头，再点一次。':
    e&&e.name=='NotFoundError'?'没找到摄像头。':
@@ -219,39 +359,119 @@ $('#skip').addEventListener('click',()=>{$('#start').style.display='none';st('�
 
 const d2=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const LINKS=[[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
-const NAMES={fist:'握拳 → 聚拢',open:'张开 → 散开',pinch:'捏合 → 换颜色',point:'跟随手移动'};
+const NAMES={fist:'握拳 → 聚拢',open:'张开 → 散开',pinch:'捏合 → 换颜色',point:'食指 → 画圈试试',free:'跟随手移动',gift:'双手张开 → 礼物',heart:'比心 → 小鹿来了',reset:'双手握拳 → 从头种'};
+const HOLD={fist:120,open:300,pinch:80,point:80,free:80,gift:250,heart:150,reset:550,two:80}; // ms a pose must last
 function classify(p){
- const sc=d2(p[0],p[9])||1e-3;
- if(d2(p[4],p[8])/sc<.28)return'pinch';
- let up=0;for(const[t,j]of[[8,6],[12,10],[16,14],[20,18]])if(d2(p[t],p[0])>d2(p[j],p[0])*1.08)up++;
- if(up>=4)return'open';
- if(up==0)return'fist';
- return'point';
+ const sc=d2(p[0],p[9])||1e-3,up=(t,j)=>d2(p[t],p[0])>d2(p[j],p[0])*1.08;
+ if(d2(p[4],p[8])/sc<.28&&d2(p[8],p[0])>d2(p[5],p[0])*1.05)return'pinch';
+ const f=[up(8,6),up(12,10),up(16,14),up(20,18)],n=f.filter(Boolean).length;
+ if(n>=4)return'open';
+ if(n==0)return'fist';
+ if(f[0]&&!f[1]&&n<=2)return'point';
+ return'free';
+}
+function isHeart(a,b){
+ const sc=(d2(a[0],a[9])+d2(b[0],b[9]))/2;
+ return d2(a[8],b[8])<sc*.9&&d2(a[4],b[4])<sc&&(a[4].y+b[4].y)-(a[8].y+b[8].y)>sc*.5&&d2(a[0],b[0])>sc*1.1;
+}
+let tracks=[],cand='',candT=0,seenT=0,gest='',cool={},quiet=0,prevNow=0,heartT=-9e9,handT=0;
+const ready=(k,now,ms)=>now>(cool[k]||0)&&(cool[k]=now+ms,true);
+function say(t){$('#gest').textContent=t}
+// keep each hand's history even when the detector swaps their order
+function follow(hands,now){
+ const old=tracks.slice(),dt=Math.max(.008,(now-prevNow)/1000);prevNow=now;
+ tracks=hands.map(p=>{
+  let j=-1,best=.35;old.forEach((t,k)=>{const d=t?d2(t.c,p[9]):9;if(d<best){best=d;j=k}});
+  const t=j>=0?old[j]:{v:0,dir:0,ext:p[9].x,rev:[],turn:0,pointT:0};
+  if(j>=0){old[j]=null;t.v+=(d2(t.c,p[9])/dt-t.v)*.35}
+  t.p=p;t.c={x:p[9].x,y:p[9].y};t.g=classify(p);return t;
+ });
+}
+// index fingertip: how far it has turned along a circle since the last frame (radians)
+function circle(t,now){
+ const q=t.p[8],sc=d2(t.p[0],t.p[9]);
+ if(now-t.pointT>300){t.last={x:q.x,y:q.y};t.ang=null;t.turn=0}
+ t.pointT=now;t.rev=[];
+ if(d2(q,t.last)<sc*.1)return 0;
+ const a=Math.atan2(q.y-t.last.y,q.x-t.last.x);t.last={x:q.x,y:q.y};
+ if(t.ang===null){t.ang=a;return 0}
+ let d=a-t.ang;t.ang=a;d=Math.atan2(Math.sin(d),Math.cos(d));
+ if(Math.abs(d)>2.1||d*t.turn<-.6){t.turn=0;return 0}
+ t.turn+=d;
+ return Math.abs(t.turn)>1.6?d:0;
+}
+// quick left-right-left of the whole hand
+function waved(t,now){
+ if(now-t.pointT<600){t.rev=[];t.ext=t.c.x;t.dir=0;return false}
+ const x=t.c.x,d=x-t.ext;
+ if(t.dir==0){if(Math.abs(d)>.07){t.dir=Math.sign(d);t.ext=x;t.rev=[now]}}
+ else if(d*t.dir>0)t.ext=x;
+ else if(Math.abs(d)>.07){t.dir=-t.dir;t.ext=x;t.rev.push(now)}
+ t.rev=t.rev.filter(q=>now-q<1800);
+ // a hand held flat or fingers-down is sprinkling, so one sweep back is enough
+ if(t.rev.length>=(t.p[9].y>t.p[0].y-.4*d2(t.p[0],t.p[9])?2:3)){t.rev=[];return true}
+ return false;
+}
+function heart(now){
+ if(now-heartT>600||!ready('heart',now,2500))return;
+ gest='heart';quiet=now+2000;say(NAMES.heart);A.deer();
+}
+function onHands(hands,now,asp){
+ if(hands.length<2)heart(now); // touching hands hide each other, so losing one right after the pose still counts
+ if(!hands.length){
+  if(++lost>20&&S.hand){S.hand=false;S.spin=true;cand=gest='';say('没看到手')}
+  if(now-handT>1200)tracks=[];
+  return;
+ }
+ lost=0;handT=now;S.hand=true;follow(hands,now);
+ const[a,b]=tracks,two=!!b,pt=tracks.find(t=>t.g=='point');
+ let g;
+ if(two)g=isHeart(a.p,b.p)?'heart':a.g=='open'&&b.g=='open'?'gift':a.g=='fist'&&b.g=='fist'?'reset':pt?'point':'two';
+ else g=(a.g=='open'&&a.v>.45)||(a.g=='pinch'&&a.v>.6)?'free':a.g;
+ if(g=='heart')heartT=now;
+
+ if(g=='point'||two){S.spin=true;quiet=now+900}
+ else{ // one hand steers; take the shortest way round so the tree never whips back
+  S.spin=false;
+  const y=(.5-a.c.x/asp)*Math.PI*2.4;
+  S.tRotY=y+Math.round((S.rotY-y)/6.2832)*6.2832;
+  S.tRotX=Math.max(-.6,Math.min(.6,(a.c.y-.5)*1.3));
+ }
+ if(g=='point'){
+  const d=circle(pt,now);
+  if(d){
+   if(G.grow.t<1){A.grow(Math.abs(d)/10);say(`光环升起 ${Math.round(G.grow.t*100)}%`);if(G.grow.t>=1)pt.turn=0}
+   else if(G.light.t<1){A.light(Math.abs(d)/13);say(`绕彩灯 ${Math.round(G.light.t*100)}%`)}
+   else S.tRotY-=d*.5;
+  }
+ }
+ if(!two&&waved(a,now)&&ready('snow',now,2500)){A.snow();quiet=now+900;say('挥手 → 下雪啦')}
+
+ if(g===cand)seenT=now;else if(now-seenT>80){cand=g;candT=seenT=now}
+ if(g!==cand||now-candT<HOLD[g]||g===gest)return;
+ if(g=='open'&&now<quiet)return; // a palm left over from another gesture must not blow the tree up
+ gest=g;let t=NAMES[g]||'';
+ if(g=='fist')setMix(0);
+ if(g=='open'){if(G.ground.t<1){A.ground();t='张开 → 点亮地面'}else if(G.grow.t>=1)setMix(1);else t='食指画圈，让树长出来'}
+ if(g=='pinch'&&ready('pinch',now,900)){if(G.grow.t>=1&&G.star.t<1){A.star();t='捏合 → 点亮星星'}else nextTheme()}
+ if(g=='gift'){quiet=now+2000;if(ready('gift',now,3000))A.gift()}
+ if(g=='heart')heart(now);
+ if(g=='reset'&&ready('reset',now,2000))A.reset();
+ if(t)say(t);
 }
 function track(){
  if(!lm||vid.readyState<2||vid.currentTime===lastT)return;
  lastT=vid.currentTime;
- const res=lm.detectForVideo(vid,performance.now());
+ const now=performance.now(),res=lm.detectForVideo(vid,now),L=res.landmarks||[];
  if(ov.width!==vid.videoWidth){ov.width=vid.videoWidth;ov.height=vid.videoHeight}
  ox.clearRect(0,0,ov.width,ov.height);
- const p=res.landmarks&&res.landmarks[0];
- if(!p){if(++lost>20&&S.hand){S.hand=false;S.spin=true;$('#gest').textContent='没看到手'}return}
- lost=0;S.hand=true;S.spin=false;
- const lw=Math.max(2,ov.width/220);ox.strokeStyle='rgba(255,255,255,.9)';ox.lineWidth=lw;ox.lineCap='round';ox.beginPath();
- for(const[a,b]of LINKS){ox.moveTo(p[a].x*ov.width,p[a].y*ov.height);ox.lineTo(p[b].x*ov.width,p[b].y*ov.height)}
- ox.stroke();ox.fillStyle='#fff';for(const q of p){ox.beginPath();ox.arc(q.x*ov.width,q.y*ov.height,lw*1.8,0,7);ox.fill()}
- // position → rotation (mirror x)
- const cx=1-p[9].x,cy=p[9].y;
- S.tRotY=(cx-.5)*Math.PI*2.4;
- S.tRotX=Math.max(-.6,Math.min(.6,(cy-.5)*1.3));
- const g=classify(p);
- if(g===cand)candN++;else{cand=g;candN=1}
- if(candN>=3&&g!==gest){
-  gest=g;$('#gest').textContent=NAMES[g];
-  if(g=='fist')setMix(0);
-  if(g=='open')setMix(1);
-  if(g=='pinch'&&performance.now()>pinchCD){nextTheme();pinchCD=performance.now()+900}
+ const lw=Math.max(2,ov.width/220);ox.strokeStyle='rgba(255,255,255,.9)';ox.lineWidth=lw;ox.lineCap='round';ox.fillStyle='#fff';
+ for(const p of L){
+  ox.beginPath();for(const[a,b]of LINKS){ox.moveTo(p[a].x*ov.width,p[a].y*ov.height);ox.lineTo(p[b].x*ov.width,p[b].y*ov.height)}
+  ox.stroke();for(const q of p){ox.beginPath();ox.arc(q.x*ov.width,q.y*ov.height,lw*1.8,0,7);ox.fill()}
  }
+ const asp=ov.width/ov.height;
+ onHands(L.map(p=>p.map(q=>({x:q.x*asp,y:q.y}))),now,asp);
 }
 
 /* ---------- loop ---------- */
@@ -266,10 +486,22 @@ function frame(){
  S.rotX+=(S.tRotX-S.rotX)*Math.min(1,dt*5);
  S.dist+=(S.tDist-S.dist)*Math.min(1,dt*4);
  U.uMix.value=S.mix;
+ for(const k in G){const o=G[k],d=o.t-o.c,m=dt*o.v;o.c+=Math.max(-m*2,Math.min(m,d))}
+ U.uGrow.value=G.grow.c;U.uGround.value=G.ground.c;U.uStar.value=G.star.c;U.uFrost.value=G.frost.c;
+ lights.show.value=G.light.c;gifts.show.value=G.gift.c;deer.show.value=G.deer.c;
+ if(seedY!==null){seedY-=dt*(4+(8.5-seedY)*2);seed.visible=true;seed.position.y=seedY;if(seedY<BOT){seedY=null;G.ground.t=1;hint()}}else seed.visible=false;
+ ringT=Math.max(0,ringT-dt);
+ if(G.grow.t-G.grow.c>.002)ringT=Math.max(ringT,.2);
+ ringA+=((ringT>0?1:0)-ringA)*Math.min(1,dt*5);ring.show.value=ringA<.02?0:ringA;
+ {const r=(1-G.grow.c)*RAD*1.25+.3;ring.o.scale.set(r,1,r);ring.o.position.y=BOT+.1+G.grow.c*HT;ring.o.rotation.y+=dt*2.5}
+ deerBoost=Math.max(0,deerBoost-dt*.4);deerA+=dt*(.55+deerBoost*2.5);
+ {const c=Math.cos(deerA),n=Math.sin(deerA);deer.o.visible=G.deer.c>0;deer.o.position.set(c*5,-1.3+Math.sin(U.uTime.value*3.5)*.18,n*5);deer.o.rotation.y=Math.atan2(-c,-n);deer.o.material.uniforms.uDim.value=.25+.75*Math.min(1,Math.max(0,n+.5))}
+ if(G.snow.t&&U.uTime.value>snowEnd){G.snow.t=0;G.frost.t=0}
+ blizzard.visible=G.snow.c>0;BU.uAmt.value=G.snow.c;if(blizzard.visible)BU.uFront.value=Math.max(-20,BU.uFront.value-dt*8);
  grp.rotation.y=S.rotY;grp.rotation.x=S.rotX;
  cam.position.z=S.dist;cam.position.y=.6;cam.lookAt(0,.2,0);
  flash=Math.max(0,flash-dt*1.5);
- const s=(2.6+Math.sin(U.uTime.value*2)*.4+flash*4)*(1-S.mix*.85);
+ const s=(2.6+Math.sin(U.uTime.value*2)*.4+flash*4)*(1-S.mix*.85)*Math.max(.001,G.star.c);
  glow.scale.set(s,s,1);
  R.render(scene,cam);
  requestAnimationFrame(frame);
