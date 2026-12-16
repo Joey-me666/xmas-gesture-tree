@@ -9,19 +9,21 @@
 :root{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
-body{background:#04050a;color:#fff6ee;font:16px/1.55 -apple-system,"PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",sans-serif;overflow:hidden}
-#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+body{background:#04050a;color:#fff6ee;font:16px/1.55 -apple-system,"PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",sans-serif;overflow:hidden;display:flex;flex-direction:column}
+#stage{position:relative;flex:1;min-height:0;overflow:hidden}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 #gl:active{cursor:grabbing}
-.hud{position:fixed;top:max(16px,env(safe-area-inset-top));left:max(16px,3vw);pointer-events:none}
+.hud{position:absolute;top:16px;left:max(16px,3vw);pointer-events:none}
 h1{margin:0;font-size:clamp(28px,4vw,44px);line-height:1.05;font-weight:700;letter-spacing:.02em}
 #st{margin:8px 0 0;color:#ffd77a;font-size:15px}
-#guide{position:fixed;left:max(16px,3vw);bottom:max(16px,env(safe-area-inset-bottom));margin:0;padding:0;list-style:none;font-size:14px;color:#e9dfe0;pointer-events:none}
+#guide{position:absolute;left:max(16px,3vw);bottom:max(16px,env(safe-area-inset-bottom));margin:0;padding:0;list-style:none;font-size:14px;color:#e9dfe0;pointer-events:none}
 #guide li{margin-top:4px}
 #guide b{display:inline-block;min-width:5.5em;color:#fff;font-weight:600}
-#cam{position:fixed;right:max(16px,3vw);bottom:max(16px,env(safe-area-inset-bottom));width:clamp(140px,22vw,240px);aspect-ratio:4/3;border-radius:14px;overflow:hidden;border:1px solid #ffffff33;background:#000;display:none}
+#cam{position:relative;flex:none;height:38vh;height:38dvh;overflow:hidden;background:#000;border-bottom:1px solid #ffffff22;display:none}
+@media(orientation:landscape){#cam{height:34vh;height:34dvh}}
 #cam video,#cam canvas{position:absolute;inset:0;width:100%;height:100%;transform:scaleX(-1);object-fit:cover}
-#cam video{opacity:.55}
-#gest{position:absolute;left:8px;top:6px;font-size:13px;color:#fff;text-shadow:0 1px 3px #000}
+#gest{position:absolute;left:max(16px,3vw);bottom:12px;padding:6px 14px;border-radius:999px;background:#000000aa;font-size:15px;color:#fff}
+#gest:empty{display:none}
 #start{position:fixed;inset:0;display:grid;place-items:center;background:#04050acc;padding:16px}
 #start div{max-width:420px;text-align:center}
 #start h2{font-size:clamp(28px,5vw,40px);line-height:1.1;margin:0 0 12px}
@@ -30,12 +32,14 @@ button{font:inherit;min-height:48px;padding:10px 22px;border-radius:999px;border
 button.go{background:#e8423a;border-color:#e8423a;font-weight:600}
 button:focus-visible{outline:3px solid #ffd77a;outline-offset:3px}
 #err{color:#ffb4a8;font-size:14px;margin-top:12px}
-#tools{position:fixed;top:max(16px,env(safe-area-inset-top));right:max(16px,3vw);display:flex;gap:6px}
+#tools{position:absolute;top:16px;right:max(16px,3vw);display:flex;gap:6px}
 #tools button{margin:0;min-height:44px;padding:8px 16px;font-size:14px;background:#ffffff14}
-@media(max-width:600px){#guide{display:none}}
+@media(max-width:600px){#guide{display:none}#tools{top:auto;bottom:max(16px,env(safe-area-inset-bottom));left:16px;right:16px;justify-content:center}}
 </style>
 </head>
 <body>
+<div id="cam"><video id="vid" playsinline muted></video><canvas id="ov"></canvas><span id="gest"></span></div>
+<div id="stage">
 <canvas id="gl"></canvas>
 <div class="hud"><h1>手势圣诞树</h1><p id="st">准备中…</p></div>
 <div id="tools"><button id="tg" type="button">散开</button><button id="th" type="button">换颜色</button><button id="cb" type="button">开摄像头</button></div>
@@ -46,7 +50,7 @@ button:focus-visible{outline:3px solid #ffd77a;outline-offset:3px}
  <li><b>手上下移动</b>抬头低头看</li>
  <li><b>捏合两指</b>换一套颜色</li>
 </ul>
-<div id="cam"><video id="vid" playsinline muted></video><canvas id="ov"></canvas><span id="gest"></span></div>
+</div>
 <div id="start"><div>
  <h2>用手控制这棵圣诞树</h2>
  <p>打开摄像头，对着镜头握拳、张手、左右挥。画面只在你自己的浏览器里处理，不会上传。</p>
@@ -164,8 +168,8 @@ const snow=new THREE.Points(sg,new THREE.ShaderMaterial({uniforms:SU,transparent
  fragmentShader:`varying float vA;void main(){float r=length(gl_PointCoord-.5);if(r>.5)discard;gl_FragColor=vec4(1.,1.,1.,(1.-r*2.)*vA);}`}));
 scene.add(snow);
 
-function resize(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?62:45;cam.updateProjectionMatrix();U.uPix.value=R.getPixelRatio()*Math.min(1.4,Math.max(.7,h/800))}
-addEventListener('resize',resize);resize();
+function resize(){const w=cv.clientWidth||innerWidth,h=cv.clientHeight||innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?62:45;cam.updateProjectionMatrix();U.uPix.value=R.getPixelRatio()*Math.min(1.4,Math.max(.7,h/800))}
+const ro=new ResizeObserver(resize);ro.observe(cv);resize();
 
 /* ---------- control state ---------- */
 const S={mix:1,tMix:0,rotY:0,tRotY:0,rotX:0,tRotX:0,dist:18,tDist:18,hand:false,spin:true};
@@ -233,9 +237,9 @@ function track(){
  const p=res.landmarks&&res.landmarks[0];
  if(!p){if(++lost>20&&S.hand){S.hand=false;S.spin=true;$('#gest').textContent='没看到手'}return}
  lost=0;S.hand=true;S.spin=false;
- ox.strokeStyle='#ffd77a';ox.lineWidth=3;ox.beginPath();
+ const lw=Math.max(2,ov.width/220);ox.strokeStyle='rgba(255,255,255,.9)';ox.lineWidth=lw;ox.lineCap='round';ox.beginPath();
  for(const[a,b]of LINKS){ox.moveTo(p[a].x*ov.width,p[a].y*ov.height);ox.lineTo(p[b].x*ov.width,p[b].y*ov.height)}
- ox.stroke();ox.fillStyle='#fff';for(const q of p){ox.beginPath();ox.arc(q.x*ov.width,q.y*ov.height,3,0,7);ox.fill()}
+ ox.stroke();ox.fillStyle='#fff';for(const q of p){ox.beginPath();ox.arc(q.x*ov.width,q.y*ov.height,lw*1.8,0,7);ox.fill()}
  // position → rotation (mirror x)
  const cx=1-p[9].x,cy=p[9].y;
  S.tRotY=(cx-.5)*Math.PI*2.4;
